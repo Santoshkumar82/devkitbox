@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>DevKitBox – Free Developer Tools</title>
+<meta name="description" content="Free online developer tools. Runs 100% in your browser." />
+<meta name="theme-color" content="#f5f6fb" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%234f46e5'/%3E%3Cpath d='M20 7.5 32 14l-12 6.5L8 14z' fill='%232dd4bf'/%3E%3Cpath d='M8 14l12 6.5V33.5L8 27z' fill='%23fff' fill-opacity='.72'/%3E%3Cpath d='M32 14 20 20.5V33.5L32 27z' fill='%23fff'/%3E%3C/svg%3E" />
+<script>try{var t=localStorage.getItem('dkb-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+  --bg:#f5f6fb;--bg2:#eceef8;--card:#ffffff;--text:#151a2c;--muted:#5d667c;--line:#e1e4ef;
+  --brand:#4f46e5;--brand-2:#0d9488;--brand-soft:#eceafe;--ink:#ffffff;
+  --code:#f3f4fa;--add:#d6f5df;--del:#fde1e1;--err:#c62828;--ok:#0f8a5f;--ok-bg:#dcf5ea;--bad-bg:#fde4e4;
+  --shadow:0 1px 2px rgba(20,26,60,.05),0 8px 24px -12px rgba(20,26,60,.12);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#0b0e17;--bg2:#10141f;--card:#141926;--text:#e9ecf6;--muted:#98a1b8;--line:#232a3d;
+  --brand:#8b8cf8;--brand-2:#2dd4bf;--brand-soft:#1f2144;--ink:#0b0e17;
+  --code:#0e121c;--add:#12361f;--del:#3d1c1f;--err:#ff8f86;--ok:#5ee0ac;--ok-bg:#12352a;--bad-bg:#3d1c1f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.6);
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,a,select{touch-action:manipulation}
+body{margin:0;font:15px/1.55 var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 340px at 85% -80px,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%);background-repeat:no-repeat}
+.muted{color:var(--muted);margin:0}
+a{color:inherit}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;gap:16px;align-items:center;padding:10px 24px;
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);flex:none}
+.mark{width:36px;height:36px;display:block;filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--brand) 35%,transparent))}
+.wm{display:flex;flex-direction:column;line-height:1.05}
+.wm strong{font-size:19px;font-weight:800;letter-spacing:-.03em}
+.wm strong b{color:var(--brand);font-weight:800}
+.wm small{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.01em}
+.search{position:relative;margin-left:auto;width:min(380px,100%)}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{padding:9px 38px 9px 36px;border-radius:10px;background:var(--bg2);border-color:transparent}
+.search input:focus{background:var(--card)}
+.search kbd{position:absolute;right:10px;top:50%;translate:0 -50%;font:11px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 6px;background:var(--card);pointer-events:none}
+.icon-btn{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:10px;background:var(--bg2);color:var(--text);border:1px solid var(--line)}
+.icon-btn:hover{background:var(--brand-soft);color:var(--brand)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .sun{display:none}
+:root[data-theme="dark"] .icon-btn .sun{display:block}
+:root[data-theme="dark"] .icon-btn .moon{display:none}
+
+/* ---------- ads (fixed reserved size, outside tool area) ---------- */
+.ad{margin:14px auto;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;contain:layout paint;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.ad small{position:absolute;top:3px;left:8px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.ad--top,.ad--bottom{width:calc(100% - 48px);max-width:728px;min-height:90px}
+.ad--side{width:100%;min-height:250px;margin:16px 0 0}
+.ad ins{display:block;width:100%;height:100%}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:288px minmax(0,1fr);gap:24px;max-width:1340px;margin:0 auto;padding:6px 24px 0}
+aside{position:sticky;top:72px;align-self:start}
+nav{background:var(--card);border:1px solid var(--line);border-radius:16px;max-height:calc(100vh - 110px);overflow:auto;padding:8px;box-shadow:var(--shadow);scrollbar-width:thin}
+.grp+.grp{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.grp-t{font-size:12px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--text);text-decoration:none;font-size:14px;font-weight:500;transition:background .15s}
+nav a:hover{background:var(--bg2)}
+nav a.active{background:var(--brand-soft);color:var(--brand);font-weight:650;box-shadow:inset 3px 0 0 var(--brand)}
+.gl{flex:none;display:grid;place-items:center;min-width:32px;height:26px;padding:0 5px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);font:700 11px/1 var(--mono);color:var(--muted);letter-spacing:-.02em}
+nav a.active .gl{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.empty{margin:0;padding:14px 10px;color:var(--muted);font-size:14px}
+
+/* ---------- tool ---------- */
+main,aside{min-width:0}
+.tool-head{display:flex;gap:16px;align-items:center;margin:8px 0 18px}
+.tool-ico{flex:none;display:grid;place-items:center;min-width:52px;height:52px;padding:0 8px;border-radius:14px;background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 55%,var(--brand-2)));color:var(--ink);font:800 16px var(--mono);letter-spacing:-.03em;box-shadow:0 10px 22px -10px var(--brand)}
+.tool-head h1{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.15;letter-spacing:-.025em;font-weight:800}
+.tool-head p{margin-top:4px}
+.panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:var(--shadow)}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;min-height:32px}
+.pane-h h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.pane-r{display:flex;align-items:center;gap:10px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+form .full{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);width:100%;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+textarea{font-family:var(--mono);font-size:13px;line-height:1.55;min-height:230px;resize:vertical;tab-size:2}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--brand);color:var(--ink);border:0;border-radius:9px;padding:6px 13px;font-size:13px;font-weight:650;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn svg{width:15px;height:15px}
+.btn.done{background:var(--ok);color:#fff}
+.status{font-size:12px;font-weight:650;padding:3px 10px 3px 22px;border-radius:99px;position:relative}
+.status::before{content:"";position:absolute;left:9px;top:50%;translate:0 -50%;width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.ok{color:var(--ok);background:var(--ok-bg)}
+.status.bad{color:var(--err);background:var(--bad-bg)}
+pre{font-family:var(--mono);font-size:13px;line-height:1.6;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;min-height:230px;max-height:62vh;overflow:auto;white-space:pre-wrap;word-break:break-word;tab-size:2}
+pre.err{color:var(--err)}
+pre .add{background:var(--add);display:block;margin:0 -14px;padding:0 14px}
+pre .del{background:var(--del);display:block;margin:0 -14px;padding:0 14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 20px 34px}
+footer .lock{display:inline-flex;align-items:center;gap:7px}
+footer svg{width:14px;height:14px;color:var(--brand-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:6px 16px 0;gap:12px}
+  aside{position:static}
+  nav{display:flex;gap:6px;overflow-x:auto;max-height:none;padding:6px;border-radius:14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .grp{display:flex;gap:6px;flex:none}
+  .grp+.grp{margin:0;padding:0 0 0 6px;border-top:0;border-left:1px solid var(--line)}
+  .grp-t{display:none}
+  nav a{white-space:nowrap;flex:none;min-height:44px;scroll-snap-align:center}
+  nav a.active{box-shadow:none}
+  .ad--side{display:none}
+  .ad--top,.ad--bottom{width:calc(100% - 32px);max-width:728px}
+}
+@media(max-width:640px){
+  body{font-size:15px}
+  .top{position:static;padding:10px 14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));gap:10px;flex-wrap:wrap;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .search{order:3;width:100%;margin:0}
+  .icon-btn{margin-left:auto;width:44px;height:44px}
+  .wm small,.search kbd{display:none}
+  .mark{width:34px;height:34px}
+  .layout{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .ad--top,.ad--bottom{max-width:320px;min-height:50px;width:calc(100% - 24px)}
+  .tool-head{gap:12px;margin:4px 0 14px;scroll-margin-top:8px}
+  .tool-ico{min-width:44px;height:44px;font-size:14px;border-radius:12px}
+  .tool-head p{font-size:14px}
+  .panes{gap:14px}
+  .pane{padding:14px;border-radius:14px}
+  .pane-h{flex-wrap:wrap}
+  form{grid-template-columns:minmax(0,1fr);gap:12px}
+  /* 16px stops iOS Safari zooming into fields on focus */
+  input,select,textarea{font-size:16px;padding:11px 12px;min-height:44px}
+  textarea{font-size:14px;min-height:170px}
+  pre{min-height:150px;max-height:55vh;font-size:12.5px;padding:12px}
+  pre .add,pre .del{margin:0 -12px;padding:0 12px}
+  .btn{min-height:40px;padding:6px 16px}
+  footer{padding:6px 16px calc(28px + env(safe-area-inset-bottom))}
+}
+@media(hover:none){nav a:hover{background:none}nav a.active:hover{background:var(--brand-soft)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#json" aria-label="DevKitBox home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d6af5"/><stop offset="1" stop-color="#3b2fc9"/></linearGradient>
+    <linearGradient id="lg-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#lg-bg)"/>
+  <path d="M20 7.5 32 14l-12 6.5L8 14z" fill="url(#lg-top)"/>
+  <path d="M8 14l12 6.5V33.5L8 27z" fill="#fff" fill-opacity=".72"/>
+  <path d="M32 14 20 20.5V33.5L32 27z" fill="#fff" fill-opacity=".95"/>
+  <path d="m23.6 24.2 3.4-1.9v1.9l-2 1.1 2 1.1v1.9l-3.4-1.9z" fill="#3b2fc9"/>
+</svg>
+    <span class="wm"><strong>DevKit<b>Box</b></strong><small>Free developer tools</small></span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search tools…" aria-label="Search tools" autocomplete="off" />
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <button id="theme" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch theme" title="Toggle light / dark theme">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</header>
+<div class="ad ad--top" data-slot="TOP_SLOT_ID"><small>Advertisement</small></div>
+<div class="layout">
+  <aside>
+    <nav id="nav" aria-label="Tools"></nav>
+    <div class="ad ad--side" data-slot="SIDE_SLOT_ID"><small>Advertisement</small></div>
+  </aside>
+  <main>
+    <div class="tool-head">
+      <div class="tool-ico" id="tool-glyph" aria-hidden="true"></div>
+      <div><h1 id="title"></h1><p id="desc" class="muted"></p></div>
+    </div>
+    <div class="panes">
+      <section class="pane" aria-label="Input">
+        <div class="pane-h"><h2>Input</h2></div>
+        <form id="form" onsubmit="return false"></form>
+      </section>
+      <section class="pane" aria-label="Output">
+        <div class="pane-h"><h2>Output</h2>
+          <div class="pane-r">
+            <span id="status" class="status ok" role="status">Ready</span>
+            <button id="copy" class="btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <pre id="out" aria-live="polite"></pre>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="ad ad--bottom" data-slot="BOTTOM_SLOT_ID"><small>Advertisement</small></div>
+<footer><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Everything runs locally in your browser — your data never leaves your device.</span></footer>
+
+<script>
+
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const IN=(def='',label='Input')=>({id:'in',label,type:'area',def});
+const SEL=(id,label,opts)=>({id,label,type:'select',opts,def:opts[0]});
+const pas=s=>s.replace(/(^|[^a-zA-Z0-9]+)([a-zA-Z0-9])/g,(_,__,c)=>c.toUpperCase());
+const kebab=s=>s.replace(/([a-z])([A-Z])/g,'$1-$2').replace(/[\s_]+/g,'-').toLowerCase();
+const sing=s=>s.replace(/ies$/,'y').replace(/s$/,'');
+
+// JSON -> C# / DTO / TS
+function gen(o,name,lang,out){
+  const ts=lang==='ts';
+  if(Array.isArray(o)){const t=gen(o.find(x=>x!=null)??null,sing(name),lang,out);return ts?t+'[]':`List<${t}>`}
+  if(o===null||o===undefined)return ts?'any':'object';
+  if(typeof o==='object'){
+    const cn=pas(name)+(lang==='dto'?'Dto':'');
+    const body=Object.entries(o).map(([k,v])=>{const t=gen(v,k,lang,out);
+      if(ts)return `  ${/^[a-zA-Z_$][\w$]*$/.test(k)?k:`"${k}"`}: ${t};`;
+      return (lang==='dto'?`    [JsonPropertyName("${k}")]\n`:'')+`    public ${t} ${pas(k)} { get; set; }`}).join('\n');
+    out.push(ts?`export interface ${cn} {\n${body}\n}`:`public class ${cn}\n{\n${body}\n}`);return cn}
+  if(typeof o==='number')return ts?'number':!Number.isInteger(o)?'double':Math.abs(o)>2147483647?'long':'int';
+  if(typeof o==='boolean')return ts?'boolean':'bool';
+  return !ts&&/^\d{4}-\d{2}-\d{2}(T|$)/.test(o)?'DateTime':'string'}
+const jsonTypes=lang=>v=>{const out=[];gen(JSON.parse(v.in),v.name||'Root',lang,out);
+  const head=lang==='ts'?'':'using System;\nusing System.Collections.Generic;\n'+(lang==='dto'?'using System.Text.Json.Serialization;\n':'')+'\n';
+  return head+out.reverse().join('\n\n')};
+const sampleJson='{"id":1,"name":"Asha","isActive":true,"createdAt":"2026-01-15T10:00:00Z","balance":10.5,"address":{"city":"Bhubaneswar","zip":"751001"},"orders":[{"orderId":10,"total":99.9}]}';
+const typeF=[IN(sampleJson,'JSON'),{id:'name',label:'Root class name',type:'text',def:'Root'}];
+
+const b64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const when=n=>`${new Date(n*1000).toISOString()}  (${new Date(n*1000).toLocaleString()})`;
+
+function fmtSql(s){
+  const tr=p=>p
+    .replace(/\b(select|from|where|group by|order by|having|left join|right join|inner join|full join|cross join|join|union all|union|limit|insert into|values|update|set|delete from|on|and|or|as|in|not|null|is|like|between|distinct|case|when|then|else|end|asc|desc|top)\b/gi,m=>m.toUpperCase())
+    .replace(/\b(SELECT|FROM|WHERE|GROUP BY|ORDER BY|HAVING|UNION ALL|UNION|LIMIT|VALUES|SET|(?:LEFT |RIGHT |INNER |FULL |CROSS )?JOIN)\b/g,'\n$1')
+    .replace(/\b(AND|OR)\b/g,'\n  $1');
+  const t=s.replace(/\s+/g,' ').trim().split(/('(?:[^']|'')*')/).map((p,i)=>i%2?p:tr(p)).join('');
+  let o='',d=0,q=false,list=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(c==="'")q=!q;
+    if(!q){if(c==='(')d++;if(c===')')d--;
+      if(c==='\n')list=/^\n(SELECT|GROUP BY|ORDER BY)/.test(t.slice(i));
+      if(c===','&&d===0&&list){o+=',\n  ';continue}}
+    o+=c}
+  return o.trim()}
+
+function cronField(s,min,max){
+  const r=new Set();
+  for(const p of s.split(',')){const[a,st]=p.split('/');const step=+st||1;let lo=min,hi=max;
+    if(a!=='*'){const[x,y]=a.split('-');lo=+x;hi=y!==undefined?+y:st?max:lo}
+    if(isNaN(lo)||isNaN(hi)||lo<min||hi>max||step<1)throw new Error(`Invalid cron field "${s}"`);
+    for(let i=lo;i<=hi;i+=step)r.add(i)}
+  return r}
+
+function lcsDiff(a,b){
+  const m=a.length,n=b.length,L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,add=0,del=0;const o=[];
+  const row=(c,p,t)=>`<span class="${c}">${p} ${esc(t)}</span>`;
+  while(i<m||j<n){
+    if(i<m&&j<n&&a[i]===b[j]){o.push(row('',' ',a[i]));i++;j++}
+    else if(j<n&&(i===m||L[i][j+1]>=L[i+1][j])){o.push(row('add','+',b[j++]));add++}
+    else{o.push(row('del','-',a[i++]));del++}}
+  return `${add} added, ${del} removed\n`+o.join('')}
+
+const csvRow=l=>{const r=[];let c='',q=false;
+  for(let i=0;i<l.length;i++){const ch=l[i];
+    if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}
+    else if(ch===','&&!q){r.push(c);c=''}else c+=ch}
+  return[...r,c].map(x=>x.trim())};
+
+const docker={
+ 'Node.js':p=>`FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nEXPOSE ${p}\nCMD ["node", "index.js"]`,
+ 'Angular (nginx)':p=>`FROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist/*/browser /usr/share/nginx/html\nEXPOSE ${p}\nCMD ["nginx", "-g", "daemon off;"]`,
+ '.NET':p=>`FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /app\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0\nWORKDIR /app\nCOPY --from=build /app .\nENV ASPNETCORE_URLS=http://+:${p}\nEXPOSE ${p}\nENTRYPOINT ["dotnet", "MyApp.dll"]`,
+ Python:p=>`FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE ${p}\nCMD ["python", "app.py"]`};
+const nodeSetup={gh:'      - uses: actions/setup-node@v4\n        with:\n          node-version: 20',az:"  - task: NodeTool@0\n    inputs:\n      versionSpec: '20.x'"};
+const stacks={
+ 'Node.js':{...nodeSetup,cmds:['npm ci','npm test']},
+ Angular:{...nodeSetup,cmds:['npm ci','npm run build','npm test -- --watch=false --browsers=ChromeHeadless']},
+ '.NET':{gh:'      - uses: actions/setup-dotnet@v4\n        with:\n          dotnet-version: 8.0.x',az:'  - task: UseDotNet@2\n    inputs:\n      packageType: sdk\n      version: 8.0.x',cmds:['dotnet restore','dotnet build --no-restore -c Release','dotnet test --no-build -c Release']}};
+
+const tools=[
+{id:'json',name:'JSON Formatter & Validator',pri:'High',desc:'Format, minify and validate JSON with error location.',
+ f:[IN('{"name":"DevKitBox","tools":[1,2,3],"ok":true}','JSON'),SEL('mode','Mode',['Format','Minify']),SEL('ind','Indent',['2 spaces','4 spaces','Tab'])],
+ run:v=>{try{const o=JSON.parse(v.in);return v.mode==='Minify'?JSON.stringify(o):'✔ Valid JSON\n\n'+JSON.stringify(o,null,v.ind==='Tab'?'\t':parseInt(v.ind))}
+  catch(e){const m=/position (\d+)/.exec(e.message);let loc='';if(m){const b=v.in.slice(0,+m[1]).split('\n');loc=` (line ${b.length}, column ${b[b.length-1].length+1})`}throw new Error(e.message+loc)}}},
+{id:'json-csharp',name:'JSON to C# Class',pri:'High',desc:'Generate C# classes with typed properties from JSON.',f:typeF,run:jsonTypes('cs')},
+{id:'jwt',name:'JWT Decoder',pri:'High',desc:'Decode header & payload and check expiry. Signature is NOT verified.',
+ f:[IN('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTYiLCJuYW1lIjoiQXNoYSIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwMDAzNjAwfQ.sig','JWT')],
+ run:v=>{const p=v.in.trim().split('.');if(p.length<2)throw new Error('Not a JWT (expected 3 dot-separated parts)');
+  const h=JSON.parse(b64u(p[0])),d=JSON.parse(b64u(p[1]));let s=`HEADER\n${JSON.stringify(h,null,2)}\n\nPAYLOAD\n${JSON.stringify(d,null,2)}\n`;
+  for(const k of['iat','nbf','exp'])if(typeof d[k]==='number')s+=`\n${k}: ${when(d[k])}`;
+  if(typeof d.exp==='number')s+=`\n\n${d.exp*1000<Date.now()?'⚠ EXPIRED':'✔ Valid — expires in '+Math.round((d.exp*1000-Date.now())/60000)+' min'}`;
+  return s}},
+{id:'sql-format',name:'SQL Query Formatter',pri:'High',desc:'Make complex SQL readable.',
+ f:[IN("select u.id,u.name,count(o.id) as orders from users u left join orders o on o.user_id=u.id where u.active=1 and u.name like 'A%' group by u.id,u.name order by orders desc",'SQL')],run:v=>fmtSql(v.in)},
+{id:'regex',name:'Regex Tester',pri:'High',desc:'Test a regular expression against sample text.',
+ f:[{id:'pat',label:'Pattern',type:'text',def:'(\\w+)@(\\w+)\\.com'},{id:'flags',label:'Flags',type:'text',def:'gi'},IN('mail asha@example.com or bob@test.com','Test text')],
+ run:v=>{const ms=[...v.in.matchAll(new RegExp(v.pat,v.flags.includes('g')?v.flags:v.flags+'g'))];
+  return `${ms.length} match(es)\n\n`+ms.map((m,i)=>`#${i+1} @${m.index}: "${m[0]}"`+(m.length>1?'\n   groups: '+m.slice(1).map(g=>JSON.stringify(g)).join(', '):'')).join('\n')}},
+{id:'diff',name:'Code Diff Checker',pri:'High',desc:'Compare two versions line by line.',html:true,
+ f:[IN('const a = 1;\nconsole.log(a);','Original'),{...IN('const a = 2;\nconsole.log(a);\nexport {};','Changed'),id:'in2'}],run:v=>lcsDiff(v.in.split('\n'),v.in2.split('\n'))},
+{id:'base64',name:'Base64 Encoder/Decoder',pri:'High',desc:'UTF-8 safe Base64 conversion.',
+ f:[IN('Hello, DevKitBox! 🚀'),SEL('mode','Mode',['Encode','Decode'])],
+ run:v=>{if(v.mode==='Encode'){let s='';new TextEncoder().encode(v.in).forEach(b=>s+=String.fromCharCode(b));return btoa(s)}return b64u(v.in.trim())}},
+{id:'uuid',name:'UUID Generator',pri:'High',desc:'Generate v4 UUIDs in bulk.',
+ f:[{id:'n',label:'Count (1–1000)',type:'number',def:'10'},SEL('case','Case',['lowercase','UPPERCASE'])],
+ run:v=>Array.from({length:Math.min(1000,Math.max(1,+v.n||1))},()=>v.case==='UPPERCASE'?crypto.randomUUID().toUpperCase():crypto.randomUUID()).join('\n')},
+{id:'timestamp',name:'Unix Timestamp Converter',pri:'High',desc:'Timestamp ⇄ date. Leave empty for now.',
+ f:[{id:'in',label:'Timestamp (s / ms) or date string',type:'text',def:''}],
+ run:v=>{const t=v.in.trim();let ms=Date.now();
+  if(/^-?\d+$/.test(t))ms=t.replace('-','').length>=13?+t:+t*1000;else if(t)ms=Date.parse(t);
+  if(isNaN(ms))throw new Error('Unrecognised date');
+  const diff=Math.round((ms-Date.now())/1000),a=Math.abs(diff);
+  return `UTC:     ${new Date(ms).toISOString()}\nLocal:   ${new Date(ms).toString()}\nSeconds: ${Math.floor(ms/1000)}\nMillis:  ${ms}\nRelative: ${a<60?'just now':a<3600?Math.round(a/60)+' min':a<86400?Math.round(a/3600)+' h':Math.round(a/86400)+' days'} ${diff<0?'ago':'from now'}`}},
+{id:'cron',name:'Cron Expression Builder',pri:'High',desc:'Build a cron expression and preview the next runs.',
+ f:[{id:'m',label:'Minute (0-59)',type:'text',def:'*/15'},{id:'h',label:'Hour (0-23)',type:'text',def:'9-17'},{id:'dom',label:'Day of month (1-31)',type:'text',def:'*'},{id:'mon',label:'Month (1-12)',type:'text',def:'*'},{id:'dow',label:'Day of week (0-6, Sun=0)',type:'text',def:'1-5'}],
+ run:v=>{const m=cronField(v.m,0,59),h=cronField(v.h,0,23),dom=cronField(v.dom,1,31),mon=cronField(v.mon,1,12),dow=cronField(v.dow,0,7);
+  const ds=v.dom==='*',ws=v.dow==='*',runs=[],d=new Date();d.setSeconds(0,0);
+  for(let i=0;i<527040&&runs.length<5;i++){d.setMinutes(d.getMinutes()+1);
+   const dOk=dom.has(d.getDate()),wOk=dow.has(d.getDay())||(d.getDay()===0&&dow.has(7));
+   if(m.has(d.getMinutes())&&h.has(d.getHours())&&mon.has(d.getMonth()+1)&&(ds&&ws?true:ds?wOk:ws?dOk:dOk||wOk))runs.push(d.toLocaleString())}
+  return `${v.m} ${v.h} ${v.dom} ${v.mon} ${v.dow}\n\nNext runs:\n${runs.join('\n')||'none in the next year'}`}},
+{id:'dockerfile',name:'Dockerfile Generator',pri:'Medium',desc:'Production-ready Dockerfile templates.',
+ f:[SEL('t','App type',Object.keys(docker)),{id:'port',label:'Port',type:'number',def:'8080'}],run:v=>docker[v.t](v.port||'8080')},
+{id:'cicd',name:'CI/CD YAML Generator',pri:'Medium',desc:'GitHub Actions or Azure Pipelines templates.',
+ f:[SEL('p','Platform',['GitHub Actions','Azure Pipelines']),SEL('s','Stack',Object.keys(stacks))],
+ run:v=>{const s=stacks[v.s];return v.p==='GitHub Actions'
+  ?`name: CI\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n${s.gh}\n${s.cmds.map(c=>`      - run: ${c}`).join('\n')}`
+  :`trigger:\n  - main\npool:\n  vmImage: ubuntu-latest\nsteps:\n${s.az}\n${s.cmds.map(c=>`  - script: ${c}\n    displayName: ${c}`).join('\n')}`}},
+{id:'angular',name:'Angular Component Generator',pri:'Medium',desc:'Standalone component boilerplate (ts, html, scss).',
+ f:[{id:'n',label:'Component name',type:'text',def:'user-card'},SEL('cd','Change detection',['OnPush','Default'])],
+ run:v=>{const k=kebab(v.n||'my'),c=pas(k)+'Component',op=v.cd==='OnPush';
+  return `// ${k}.component.ts\nimport { Component${op?', ChangeDetectionStrategy':''} } from '@angular/core';\n\n@Component({\n  selector: 'app-${k}',\n  standalone: true,\n  imports: [],\n  templateUrl: './${k}.component.html',\n  styleUrl: './${k}.component.scss',${op?'\n  changeDetection: ChangeDetectionStrategy.OnPush,':''}\n})\nexport class ${c} {}\n\n// ${k}.component.html\n<section class="${k}">\n  <h2>${c}</h2>\n</section>\n\n// ${k}.component.scss\n.${k} {\n  display: block;\n}`}},
+{id:'env',name:'Environment File Validator',pri:'Medium',desc:'Find duplicate, empty and malformed .env entries.',
+ f:[IN('API_URL=https://x.io\nDB_PASS=\nAPI_URL=https://y.io\nBAD LINE\n# comment\nPORT=3000','.env content')],
+ run:v=>{const seen=new Map(),issues=[];
+  v.in.split('\n').forEach((l,i)=>{const t=l.trim();if(!t||t.startsWith('#'))return;const m=/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(t);
+   if(!m)return void issues.push(`Line ${i+1}: invalid syntax → ${t}`);
+   if(!m[2].trim())issues.push(`Line ${i+1}: ${m[1]} has no value`);
+   if(seen.has(m[1]))issues.push(`Line ${i+1}: duplicate ${m[1]} (first on line ${seen.get(m[1])})`);else seen.set(m[1],i+1)});
+  return issues.length?`${issues.length} issue(s)\n\n${issues.join('\n')}`:`✔ No issues — ${seen.size} variables`}},
+{id:'webconfig',name:'Web.config Generator',pri:'Medium',desc:'Common ASP.NET configuration templates.',
+ f:[SEL('l','Template',['Basic','With connection string','Hardened (headers + custom errors)'])],
+ run:v=>{const n=v.l!=='Basic',h=v.l.startsWith('Hardened');
+  return `<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n${n?`  <connectionStrings>\n    <add name="Default" connectionString="Server=.;Database=MyDb;Trusted_Connection=True;" providerName="System.Data.SqlClient" />\n  </connectionStrings>\n  <appSettings>\n    <add key="Environment" value="Production" />\n  </appSettings>\n`:''}  <system.web>\n    <compilation debug="false" targetFramework="4.8" />\n    <httpRuntime targetFramework="4.8" maxRequestLength="10240" ${h?'enableVersionHeader="false" ':''}/>\n${h?'    <customErrors mode="RemoteOnly" defaultRedirect="~/Error" />\n':''}  </system.web>\n${h?'  <system.webServer>\n    <httpProtocol>\n      <customHeaders>\n        <remove name="X-Powered-By" />\n        <add name="X-Content-Type-Options" value="nosniff" />\n        <add name="X-Frame-Options" value="SAMEORIGIN" />\n      </customHeaders>\n    </httpProtocol>\n  </system.webServer>\n':''}</configuration>`}},
+{id:'log',name:'Log Analyzer',pri:'Medium',desc:'Count levels and surface recurring errors.',
+ f:[IN('2026-01-01 10:00:01 INFO Started\n2026-01-01 10:00:05 ERROR Timeout after 3000ms on order 1001\n2026-01-01 10:00:09 WARN Slow query 850ms\n2026-01-01 10:01:05 ERROR Timeout after 3000ms on order 1002','Log text')],
+ run:v=>{const lv={},rec=new Map();
+  for(const l of v.in.split('\n')){const m=/\b(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|FATAL|CRITICAL)\b/i.exec(l);if(!m)continue;const k=m[1].toUpperCase();lv[k]=(lv[k]||0)+1;
+   if(/ERROR|FATAL|CRITICAL|WARN/.test(k)){const n=`[${k}] `+l.slice(m.index+m[0].length).replace(/[0-9a-f]{8}-[0-9a-f-]{27}|\b\d+\b/gi,'#').trim();rec.set(n,(rec.get(n)||0)+1)}}
+  return 'LEVELS\n'+Object.entries(lv).map(([k,n])=>`${k.padEnd(9)}${n}`).join('\n')+'\n\nTOP ERRORS / WARNINGS\n'+[...rec].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>`${String(n).padStart(4)}×  ${k}`).join('\n')}},
+{id:'dto',name:'C# DTO Generator',pri:'High',desc:'Generate DTO classes (with JsonPropertyName) from JSON.',f:typeF,run:jsonTypes('dto')},
+{id:'sql-insert',name:'SQL Insert Generator',pri:'Medium',desc:'CSV (first row = headers) → INSERT statements.',
+ f:[IN('id,name,city\n1,Asha,Bhubaneswar\n2,"O\'Neil, Sam",NULL','CSV'),{id:'t',label:'Table name',type:'text',def:'Users'}],
+ run:v=>{const[h,...r]=v.in.trim().split('\n').map(csvRow);return r.map(c=>`INSERT INTO ${v.t} (${h.join(', ')}) VALUES (${c.map(x=>x===''||/^null$/i.test(x)?'NULL':/^-?\d+(\.\d+)?$/.test(x)?x:`'${x.replace(/'/g,"''")}'`).join(', ')});`).join('\n')}},
+{id:'minify',name:'HTML/CSS/JS Minifier',pri:'Low',desc:'Conservative minifier (use a bundler for production JS).',
+ f:[IN('body {\n  color: red; /* note */\n}','Code'),SEL('t','Language',['CSS','HTML','JS'])],
+ run:v=>{let s=v.in;
+  if(v.t==='CSS')s=s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,>])\s*/g,'$1').replace(/;}/g,'}');
+  else if(v.t==='HTML')s=s.replace(/<!--[\s\S]*?-->/g,'').replace(/>\s+</g,'><').replace(/\s{2,}/g,' ');
+  else s=s.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('//')).join('\n');
+  s=s.trim();return `${s}\n\n— ${v.in.length} → ${s.length} bytes (${v.in.length?Math.round(100-s.length/v.in.length*100):0}% smaller)`}},
+{id:'jsx',name:'HTML to JSX Converter',pri:'Low',desc:'Convert HTML markup into JSX-compatible syntax.',
+ f:[IN('<div class="card" style="margin-top: 4px; font-size: 14px">\n  <label for="a">Name</label>\n  <input id="a" tabindex="1" readonly>\n  <!-- hi -->\n</div>','HTML')],
+ run:v=>{const map={tabindex:'tabIndex',readonly:'readOnly',maxlength:'maxLength',colspan:'colSpan',rowspan:'rowSpan',autocomplete:'autoComplete',autofocus:'autoFocus',contenteditable:'contentEditable'};
+  return v.in.replace(/<!--([\s\S]*?)-->/g,'{/*$1*/}').replace(/\sclass=/g,' className=').replace(/\sfor=/g,' htmlFor=')
+   .replace(/\s(on[a-z]+)=/g,(_,e)=>' on'+e[2].toUpperCase()+e.slice(3)+'=')
+   .replace(/\s(tabindex|readonly|maxlength|colspan|rowspan|autocomplete|autofocus|contenteditable)\b/gi,(_,a)=>' '+map[a.toLowerCase()])
+   .replace(/\sstyle="([^"]*)"/g,(_,css)=>` style={{ ${css.split(';').filter(x=>x.trim()).map(d=>{const[k,...r]=d.split(':');return `${k.trim().replace(/-(\w)/g,(_m,c)=>c.toUpperCase())}: '${r.join(':').trim()}'`}).join(', ')} }}`)
+   .replace(/<(img|input|br|hr|meta|link)\b([^>]*?)\s*\/?>/gi,'<$1$2 />')}},
+{id:'json-ts',name:'JSON to TypeScript Interface',pri:'High',desc:'Generate exported TypeScript interfaces from JSON.',f:typeF,run:jsonTypes('ts')}
+];
+
+// ---------- UI engine ----------
+const $=s=>document.querySelector(s);
+const nav=$('#nav'),form=$('#form'),out=$('#out'),status=$('#status');
+let cur=tools[0],timer=0;
+
+const GLYPH={'json':'{ }','json-csharp':'C#','jwt':'JWT','sql-format':'SQL','regex':'.*','diff':'±','base64':'64','uuid':'ID','timestamp':'T','cron':'*/','dockerfile':'Dk','cicd':'CI','angular':'Ng','env':'ENV','webconfig':'XML','log':'LOG','dto':'DTO','sql-insert':'INS','minify':'min','jsx':'JSX','json-ts':'TS'};
+const GROUPS=[['High','Popular'],['Medium','Generators & checks'],['Low','Utilities']];
+const glyph=t=>`<span class="gl" data-g="${esc(String(GLYPH[t.id]||'•').length>2?'long':'short')}">${esc(GLYPH[t.id]||'•')}</span>`;
+
+function renderNav(q=''){
+  const k=q.toLowerCase();
+  const list=tools.filter(t=>(t.name+t.desc).toLowerCase().includes(k));
+  if(!list.length){nav.innerHTML='<p class="empty">No tools match “'+esc(q)+'”. Try “json”, “sql” or “cron”.</p>';return}
+  nav.innerHTML=GROUPS.map(([p,label])=>{
+    const g=list.filter(t=>t.pri===p);
+    return g.length?`<div class="grp"><div class="grp-t">${label}</div>${g.map(t=>`<a href="#${t.id}" class="${t.id===cur.id?'active':''}"${t.id===cur.id?' aria-current="page"':''}>${glyph(t)}<span>${t.name}</span></a>`).join('')}</div>`:''}).join('')}
+
+function setStatus(ok,text){status.className='status '+(ok?'ok':'bad');status.textContent=text}
+function run(){
+  const v={};form.querySelectorAll('[name]').forEach(e=>v[e.name]=e.value);out.className='';
+  try{const r=cur.run(v);cur.html?out.innerHTML=r:out.textContent=r;setStatus(true,'Ready')}
+  catch(e){out.className='err';out.textContent='✖ '+(e.message||e);setStatus(false,'Error')}}
+function select(id){
+  cur=tools.find(t=>t.id===id)||tools[0];
+  $('#title').textContent=cur.name;$('#desc').textContent=cur.desc;document.title=cur.name+' – DevKitBox';
+  $('#tool-glyph').textContent=GLYPH[cur.id]||'•';
+  form.innerHTML=cur.f.map(f=>{const n=`name="${f.id}" id="f-${f.id}"`;
+    const c=f.type==='area'?`<textarea ${n} spellcheck="false">${esc(f.def||'')}</textarea>`
+      :f.type==='select'?`<select ${n}>${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`
+      :`<input ${n} type="${f.type==='number'?'number':'text'}" value="${esc(f.def||'')}" spellcheck="false" />`;
+    return `<label class="${f.type==='area'?'full':''}">${f.label}${c}</label>`}).join('');
+  renderNav($('#search').value);run()}
+form.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,150)});
+$('#search').addEventListener('input',e=>renderNav(e.target.value));
+window.addEventListener('hashchange',()=>{select(location.hash.slice(1));
+  const small=matchMedia('(max-width:960px)').matches;
+  if(small)$('.tool-head').scrollIntoView({block:'start'});else window.scrollTo({top:0});
+  const a=nav.querySelector('a.active');if(a&&small)a.scrollIntoView({inline:'center',block:'nearest'})});
+$('#copy').addEventListener('click',async e=>{
+  const b=e.currentTarget,l=b.querySelector('span'),t=out.innerText;
+  try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+  b.classList.add('done');l.textContent='Copied';setTimeout(()=>{b.classList.remove('done');l.textContent='Copy'},1400)});
+
+// "/" focuses search
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
+
+// ---------- Theme: light / dark, remembers choice, follows system until chosen ----------
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const saved=()=>{try{return localStorage.getItem('dkb-theme')}catch{return null}};
+function applyTheme(){const t=saved()||(mq.matches?'dark':'light');root.dataset.theme=t;
+  const b=$('#theme');b.setAttribute('aria-pressed',t==='dark');b.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0b0e17':'#f5f6fb'}
+$('#theme').addEventListener('click',()=>{const n=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('dkb-theme',n)}catch{}applyTheme()});
+mq.addEventListener('change',()=>{if(!saved())applyTheme()});
+applyTheme();
+
+// ---------- Ads: loaded when idle, fixed-size slots, outside the tool area ----------
+const ADS_CLIENT='ca-pub-XXXXXXXXXXXXXXXX'; // <- put your AdSense publisher id here
+function loadAds(){
+  if(ADS_CLIENT.includes('XXXX'))return;
+  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS_CLIENT;
+  s.onload=()=>document.querySelectorAll('.ad').forEach(el=>{
+    const ins=document.createElement('ins');ins.className='adsbygoogle';
+    ins.setAttribute('data-ad-client',ADS_CLIENT);ins.setAttribute('data-ad-slot',el.dataset.slot||'');
+    ins.setAttribute('data-ad-format','auto');ins.setAttribute('data-full-width-responsive','true');
+    el.append(ins);try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{}});
+  document.head.append(s)}
+addEventListener('load',()=>'requestIdleCallback'in window?requestIdleCallback(loadAds,{timeout:3000}):setTimeout(loadAds,1500));
+
+select(location.hash.slice(1)||tools[0].id);
+</script>
+</body>
+</html>
